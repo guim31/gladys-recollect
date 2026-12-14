@@ -1,45 +1,72 @@
 // -----------------------------------------------------------------------------
-// Integration configuration.
-//
-// The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
-//
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// Integration configuration: defaults (they mirror the `default` values of the
+// manifest `config_schema`, see test/manifest.test.js) and normalization, so
+// the rest of the code never deals with strings, blanks or `undefined`.
 // -----------------------------------------------------------------------------
 
-// Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
+export const LANGUAGES = ['en', 'fr', 'de', 'es'];
+export const REFRESH_HOURS = { min: 1, max: 24 };
+export const REMINDER_HOUR = { min: 0, max: 23 };
+
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  area: '',
+  address: '',
+  place_id: '',
+  service_id: '',
+  language: 'fr',
+  refresh_hours: 6,
+  reminder_hour: 19,
 };
 
+// What ReCollect ids look like: a place is a UUID, a service a number. Anything
+// else is dropped rather than put into a URL path.
+const PLACE_ID = /^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$/;
+const SERVICE_ID = /^\d{1,9}$/;
+
+/** An integer within its bounds, the default for a blank or a non-number. */
+function integerOf(value, { min, max }, fallback) {
+  const text = String(value ?? '').trim();
+  const number = Number(text.replace(',', '.'));
+  if (text === '' || !Number.isFinite(number)) {
+    return fallback;
+  }
+  return Math.min(max, Math.max(min, Math.round(number)));
+}
+
+const textOf = (value, max = 200) =>
+  String(value ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+
+/** The place id in the case ReCollect uses, or '' when it is not one. */
+export function placeIdOf(value) {
+  const text = textOf(value, 64);
+  return PLACE_ID.test(text) ? text.toUpperCase() : '';
+}
+
+/** The service id as digits, or '' when it is not one. */
+export function serviceIdOf(value) {
+  const text = textOf(value, 16);
+  return SERVICE_ID.test(text) ? String(Number(text)) : '';
+}
+
 /**
- * Merge the user config with the defaults.
- * @param {Record<string, unknown>} raw config returned by the SDK
+ * @param {Record<string, unknown>} raw the configuration returned by the SDK
  */
 export function normalizeConfig(raw = {}) {
+  const source = raw && typeof raw === 'object' ? raw : {};
   return {
-    ...DEFAULT_CONFIG,
-    ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    area: textOf(source.area, 100),
+    address: textOf(source.address),
+    placeId: placeIdOf(source.place_id),
+    serviceId: serviceIdOf(source.service_id),
+    language: LANGUAGES.includes(source.language) ? source.language : DEFAULT_CONFIG.language,
+    refreshHours: integerOf(source.refresh_hours, REFRESH_HOURS, DEFAULT_CONFIG.refresh_hours),
+    reminderHour: integerOf(source.reminder_hour, REMINDER_HOUR, DEFAULT_CONFIG.reminder_hour),
   };
 }
+
+/** What decides the place read: a change of it means resolving again. */
+export const placeSignature = (config) =>
+  JSON.stringify([config.area, config.address, config.placeId, config.serviceId]);

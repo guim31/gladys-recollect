@@ -1,0 +1,16 @@
+{
+  "place": {
+    "lat": "49.2606",
+    "house": "0",
+    "id": "96910148-F79E-11F1-9FA6-A3D2A4BDF5AD",
+    "locale": "en",
+    "street": null,
+    "source": "mapbox",
+    "city": null,
+    "unit": "",
+    "name": "49.2606, -123.114",
+    "lng": "-123.114",
+    "province": null,
+    "country": null
+  }
+}

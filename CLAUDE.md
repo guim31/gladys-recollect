@@ -31,16 +31,22 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+index.js                          SDK wiring only (src/app.js registers the handlers)
+src/app.js                        handlers on the SDK (or its fake), test seams: fetch, now, zone, store
+src/service.js                    runtime: place resolved, ReCollect read every few hours, minute clock,
+                                  states, "collection_tomorrow" reminder, configuration actions
+src/recollect.js                  ReCollect API client: area service, address suggest, lookup, events
+src/devices.js                    the collection device (next_date, days_left, next_types) and its states
+src/widgets.js                    dashboard widget `collections`
+src/scenes.js                     scene action `next_collection`
+src/messages.js                   every text of the container, en/fr/de/es
+src/clock.js                      dates as 'YYYY-MM-DD', local date and hour in the zone of Gladys
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+src/store.js, src/failures.js     /data/state.json (last reminder); ActionFailure, failures logged once
+src/http.js                       fetch with timeout and size cap
+gladys-assistant-integration.json manifest: name, config_schema, actions, triggers, widget...
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (same sections)
+test/                             node --test, against the SDK's fake Gladys and test/fixtures/api
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -78,8 +84,9 @@ test/                             node --test, against the SDK's fake Gladys (in
   `type: "provider"`: 5.1.0). `test/manifest.test.js` ties the manifest to the
   code (defaults, action, scene and widget handlers): change both sides
   together.
-- **User-facing text** is bilingual (English and French): action messages,
-  manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **User-facing text** exists in English, French, German and Spanish: action
+  messages, manifest texts, and `docs/{en,fr,de,es}.md`, kept in sync
+  (`test/i18n.test.js`).
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
 
@@ -259,3 +266,26 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## ReCollect (cette intégration)
+
+- **API publique sans clé** `https://api.recollect.net/api` (celle des widgets des villes et de
+  `aiorecollect`, l'intégration Home Assistant). Vérifié le 14/12/2026 :
+  - `areas/<zone>/services/waste` → `{ id, title }` (id du service = celui de la ville : Vancouver 193,
+    Ottawa 208) ; 404 pour une zone inconnue (Toronto n'y est pas). Nom de zone insensible à la casse ;
+  - `areas/<zone>/services/waste/address-suggest?q=` → `[{ name, place_id, service_id, parcel_id }]` ;
+  - `lookup/<lat>,<lon>.json` → 302 vers `/api/places/<id>` : ReCollect **fabrique** un lieu pour les
+    coordonnées, stable d'un appel à l'autre, valable avec l'id de service de la ville ;
+    `?service=waste` redirige vers une zone de test (« City of Pasta ») : ne pas s'en servir ;
+  - `places/<lieu>/services/<service>/events?after=&before=&hide=reminder_only&locale=` : `after`
+    inclusif ; 404 « Not Found » pour un lieu hors des zones du service ou des ids faux. Sans
+    `after`/`before`, trois semaines seulement : on lit 60 jours.
+- Un événement = un jour ; ses `flags` portent `event_type` (à la racine ou dans `opts`) : ne garder
+  que `pickup` (pas `dropoff`, ni les `type: holiday`). Le nom est `subject`, traduit selon `locale`
+  en `fr` et `es` ; **en `de`, `subject` est `null`** : on demande `en` pour l'allemand.
+- **Fuseau de Vancouver** : la Colombie-Britannique passe à l'heure d'été permanente ; selon l'ICU de
+  Node, `America/Vancouver` vaut -7 ou -8 en hiver. Les tests prennent `America/Toronto` (-5 stable).
+- L'appareil est indexé sur **l'id de service** (la ville), pas sur le lieu : changer d'adresse dans
+  la même ville garde l'appareil. Un lieu par intégration.
+- Le rappel `collection_tomorrow` part une fois par collecte, dès l'heure choisie la veille (au
+  démarrage s'il est plus tard), et la date rappelée est gardée dans `/data/state.json`.

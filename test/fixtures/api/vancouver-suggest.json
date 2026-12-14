@@ -1,0 +1,20 @@
+[
+  {
+    "service_id": 193,
+    "parcel_id": 9405985,
+    "name": "453 W 12th Ave, Vancouver",
+    "area_id": 193,
+    "type": "parcel",
+    "place_id": "891B8BEC-FDF2-11E1-AEB4-C8F8C365FF45",
+    "area_name": "Vancouver"
+  },
+  {
+    "service_id": 193,
+    "name": "453 E 12th Ave, Vancouver",
+    "parcel_id": 36623459,
+    "type": "parcel",
+    "area_id": 193,
+    "area_name": "Vancouver",
+    "place_id": "324B4624-A9A3-11E2-8B00-43B94144C028"
+  }
+]
