@@ -47,7 +47,8 @@ async function collectionsContent(service, { settings, language }) {
   if (settings?.show_title !== false) {
     // The name given in Gladys, when the device is added.
     const name =
-      service.current()?.name || say(TEXT, language, 'deviceName', { place: service.place.name });
+      service.current()?.name ||
+      say(TEXT, language, 'deviceName', { place: service.place?.name ?? 'ReCollect' });
     components.push({ type: 'text', variant: 'heading', text: clip(name, MAX_LABEL) });
   }
   if (upcoming.length === 0) {

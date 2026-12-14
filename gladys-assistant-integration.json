@@ -252,7 +252,7 @@
   "actions": [
     {
       "key": "status",
-      "timeout_seconds": 45,
+      "timeout_seconds": 75,
       "label": {
         "en": "Test the configuration",
         "fr": "Tester la configuration",

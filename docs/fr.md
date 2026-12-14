@@ -44,7 +44,8 @@ d'adresse.
 ### Réglages
 
 - **Zone ReCollect** : en général le nom de votre ville tel que ReCollect le
-  connaît, par exemple `Vancouver` ou `Ottawa`.
+  connaît, par exemple `Vancouver` ou `Ottawa`. Obligatoire, sauf si les deux
+  identifiants ci-dessous sont remplis : l'adresse se cherche dans cette zone.
 - **Adresse** : le numéro et le nom de la rue. Laissez-la vide pour utiliser la
   position de votre maison dans Gladys (Paramètres → Maisons).
 - **Identifiant de lieu** et **identifiant de service** (facultatifs) :
@@ -148,7 +149,8 @@ n'agir que certains jours.
   déchèterie et les jours fériés n'en sont pas. Une collecte décalée par un
   jour férié apparaît à son nouveau jour, tel que votre ville le publie.
 - L'intégration ne stocke que la date du dernier rappel lancé, dans son volume
-  `/data`. Votre adresse n'est envoyée à ReCollect que pour trouver votre lieu.
+  `/data`. Votre adresse, ou à défaut les coordonnées de votre maison (arrondies à 10 m
+  environ), n'est envoyée à ReCollect que pour trouver votre lieu.
 
 ## Dépannage
 

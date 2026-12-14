@@ -41,7 +41,8 @@ location of your house: it is only used when you do not enter an address.
 ### Settings
 
 - **ReCollect area**: usually the name of your city as ReCollect knows it, for
-  example `Vancouver` or `Ottawa`.
+  example `Vancouver` or `Ottawa`. Required, unless both IDs below are
+  given: the address is searched within it.
 - **Address**: the street number and name. Leave it empty to use the location
   of your house in Gladys (Settings → Houses).
 - **Place ID** and **Service ID** (optional): only when the area or the address
@@ -140,7 +141,8 @@ Follow it with "Continue only if" on the days left to act only on some days.
   collections. A collection moved by a holiday appears on its new day, as
   your city publishes it.
 - The integration stores only the date of the last reminder fired, in its
-  `/data` volume. Your address is sent to ReCollect only to find your place.
+  `/data` volume. Your address, or without it the coordinates of your house (rounded to about
+  10 m), is sent to ReCollect only to find your place.
 
 ## Troubleshooting
 

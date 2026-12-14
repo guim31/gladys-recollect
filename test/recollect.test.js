@@ -147,3 +147,17 @@ test('ids that are not ReCollect ids never reach a URL', () => {
   assert.equal(config.placeId, '');
   assert.equal(config.serviceId, '');
 });
+
+test('a service ID given: never the address of another service', async () => {
+  await assert.rejects(resolve({ area: 'Vancouver', address: '453 W 12th', service_id: '208' }), {
+    code: 'addressNotFound',
+  });
+});
+
+test('the log text of a problem never holds the address nor the area', async () => {
+  const empty = createFetch({ '/api/areas/Vancouver/services/waste/address-suggest': [] });
+  await assert.rejects(resolve({ area: 'Vancouver', address: '12 Secret Lane' }, empty), (err) => {
+    assert.equal(err.logText, 'Configuration problem: addressNotFound');
+    return true;
+  });
+});

@@ -44,7 +44,8 @@ acceso a la ubicación de su casa: solo se usa si no indica una dirección.
 ### Ajustes
 
 - **Área ReCollect**: normalmente el nombre de su ciudad tal como ReCollect lo
-  conoce, por ejemplo `Vancouver` u `Ottawa`.
+  conoce, por ejemplo `Vancouver` u `Ottawa`. Obligatoria, salvo si ambos ID de
+  abajo están rellenados: la dirección se busca dentro de ella.
 - **Dirección**: el número y el nombre de la calle. Déjela vacía para usar la
   ubicación de su casa en Gladys (Ajustes → Casas).
 - **ID de lugar** e **ID de servicio** (opcionales): solo si no se encuentra el
@@ -148,7 +149,8 @@ algunos días.
   limpios y los festivos no lo son. Una recogida desplazada por un festivo
   aparece en su nuevo día, tal como la publica su ciudad.
 - La integración solo guarda la fecha del último recordatorio, en su volumen
-  `/data`. Su dirección solo se envía a ReCollect para encontrar su lugar.
+  `/data`. Su dirección, o sin ella las coordenadas de su casa (redondeadas a unos
+  10 m), solo se envía a ReCollect para encontrar su lugar.
 
 ## Solución de problemas
 

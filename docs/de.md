@@ -43,7 +43,8 @@ Adresse angibst.
 ### Einstellungen
 
 - **ReCollect-Gebiet**: meist der Name deiner Stadt, wie ReCollect ihn kennt,
-  zum Beispiel `Vancouver` oder `Ottawa`.
+  zum Beispiel `Vancouver` oder `Ottawa`. Pflichtfeld, außer beide IDs
+  unten sind ausgefüllt: die Adresse wird in diesem Gebiet gesucht.
 - **Adresse**: Hausnummer und Straße. Lass sie leer, um den Standort deines
   Hauses in Gladys zu nutzen (Einstellungen → Häuser).
 - **Orts-ID** und **Service-ID** (optional): nur wenn das Gebiet oder die
@@ -144,8 +145,8 @@ bestimmten Tagen zu handeln.
   Feiertage sind keine. Eine durch einen Feiertag verschobene Abholung
   erscheint an ihrem neuen Tag, so wie deine Stadt sie veröffentlicht.
 - Die Integration speichert nur das Datum der letzten Erinnerung in ihrem
-  Volume `/data`. Deine Adresse wird nur an ReCollect gesendet, um deinen Ort
-  zu finden.
+  Volume `/data`. Deine Adresse, oder ohne sie die Koordinaten deines Hauses (auf etwa 10 m
+  gerundet), wird nur an ReCollect gesendet, um deinen Ort zu finden.
 
 ## Fehlerbehebung
 

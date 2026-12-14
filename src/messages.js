@@ -49,9 +49,6 @@ export const TEXT = {
     sentenceNone: ({ days }) => `No waste collection scheduled in the next ${days} days.`,
     reminder: ({ types }) => `Waste collection tomorrow: ${types}.`,
     notRead: 'Collections not read yet: try again in a minute.',
-    noDevice: 'Add the collection device in the Discover tab of the integration to show it here.',
-    gone: 'This collection device no longer exists.',
-    hidden: ({ count }) => `${count} more collection${count === 1 ? '' : 's'} not shown.`,
   },
   fr: {
     deviceName: ({ place }) => `Collecte des déchets – ${place}`,
@@ -65,11 +62,6 @@ export const TEXT = {
       `Aucune collecte des déchets prévue dans les ${days} prochains jours.`,
     reminder: ({ types }) => `Collecte des déchets demain : ${types}.`,
     notRead: 'Collectes pas encore lues : réessayez dans une minute.',
-    noDevice:
-      "Ajoutez l'appareil de collecte dans l'onglet Découverte de l'intégration pour l'afficher ici.",
-    gone: "Cet appareil de collecte n'existe plus.",
-    hidden: ({ count }) =>
-      `${count} autre${count > 1 ? 's' : ''} collecte${count > 1 ? 's' : ''} non affichée${count > 1 ? 's' : ''}.`,
   },
   de: {
     deviceName: ({ place }) => `Müllabfuhr – ${place}`,
@@ -81,11 +73,6 @@ export const TEXT = {
     sentenceNone: ({ days }) => `Keine Müllabfuhr in den nächsten ${days} Tagen geplant.`,
     reminder: ({ types }) => `Morgen ist Müllabfuhr: ${types}.`,
     notRead: 'Abholungen noch nicht gelesen: versuch es in einer Minute erneut.',
-    noDevice:
-      'Füge das Abholgerät im Tab „Entdecken“ der Integration hinzu, um es hier anzuzeigen.',
-    gone: 'Dieses Abholgerät existiert nicht mehr.',
-    hidden: ({ count }) =>
-      `${count} weitere ${count === 1 ? 'Abholung' : 'Abholungen'} nicht angezeigt.`,
   },
   es: {
     deviceName: ({ place }) => `Recogida de residuos – ${place}`,
@@ -99,11 +86,6 @@ export const TEXT = {
       `Ninguna recogida de residuos prevista en los próximos ${days} días.`,
     reminder: ({ types }) => `Mañana hay recogida de residuos: ${types}.`,
     notRead: 'Recogidas aún no leídas: vuelva a intentarlo dentro de un minuto.',
-    noDevice:
-      'Añada el dispositivo de recogida en la pestaña Descubrir de la integración para mostrarlo aquí.',
-    gone: 'Este dispositivo de recogida ya no existe.',
-    hidden: ({ count }) =>
-      `${count} recogida${count === 1 ? '' : 's'} más no mostrada${count === 1 ? '' : 's'}.`,
   },
 };
 
@@ -178,7 +160,6 @@ export const REPORTS = {
     next: ({ count }) => `Next ${count} collection${count === 1 ? '' : 's'}:`,
     row: ({ date, types }) => `■ ${date}: ${types}`,
     none: ({ days }) => `No collection scheduled in the next ${days} days.`,
-    read: ({ age }) => `Calendar read ${age} min ago.`,
     found: ({ count }) => `${count} address${count === 1 ? '' : 'es'} found:`,
     match: ({ name, placeId, serviceId }) => `■ ${name}: place ${placeId}, service ${serviceId}`,
     copy: 'Copy yours into the Address field of the configuration (or its place ID), then save.',
@@ -190,7 +171,6 @@ export const REPORTS = {
     next: ({ count }) => (count === 1 ? 'Prochaine collecte :' : `${count} prochaines collectes :`),
     row: ({ date, types }) => `■ ${date} : ${types}`,
     none: ({ days }) => `Aucune collecte prévue dans les ${days} prochains jours.`,
-    read: ({ age }) => `Calendrier lu il y a ${age} min.`,
     found: ({ count }) =>
       `${count} adresse${count > 1 ? 's' : ''} trouvée${count > 1 ? 's' : ''} :`,
     match: ({ name, placeId, serviceId }) => `■ ${name} : lieu ${placeId}, service ${serviceId}`,
@@ -202,7 +182,6 @@ export const REPORTS = {
     next: ({ count }) => (count === 1 ? 'Nächste Abholung:' : `Die nächsten ${count} Abholungen:`),
     row: ({ date, types }) => `■ ${date}: ${types}`,
     none: ({ days }) => `Keine Abholung in den nächsten ${days} Tagen geplant.`,
-    read: ({ age }) => `Kalender vor ${age} Min. gelesen.`,
     found: ({ count }) => `${count} ${count === 1 ? 'Adresse' : 'Adressen'} gefunden:`,
     match: ({ name, placeId, serviceId }) => `■ ${name}: Ort ${placeId}, Service ${serviceId}`,
     copy: 'Übernimm deine Adresse ins Feld „Adresse“ der Konfiguration (oder ihre Orts-ID) und speichere.',
@@ -213,7 +192,6 @@ export const REPORTS = {
     next: ({ count }) => (count === 1 ? 'Próxima recogida:' : `Próximas ${count} recogidas:`),
     row: ({ date, types }) => `■ ${date}: ${types}`,
     none: ({ days }) => `Ninguna recogida prevista en los próximos ${days} días.`,
-    read: ({ age }) => `Calendario leído hace ${age} min.`,
     found: ({ count }) =>
       `${count} dirección${count === 1 ? '' : 'es'} encontrada${count === 1 ? '' : 's'}:`,
     match: ({ name, placeId, serviceId }) => `■ ${name}: lugar ${placeId}, servicio ${serviceId}`,

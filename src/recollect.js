@@ -33,6 +33,8 @@ export class Problem extends Error {
     super(say(PROBLEMS, 'en', code, params));
     this.code = code;
     this.text = render(PROBLEMS, code, params);
+    // For the logs: never the address nor the area the user typed.
+    this.logText = code === 'unavailable' ? this.message : `Configuration problem: ${code}`;
   }
 }
 
@@ -202,7 +204,10 @@ export async function resolvePlace({ fetch: fetchImpl, config, house }) {
   }
   if (config.address) {
     const found = await suggestAddresses(fetchImpl, config.area, config.address);
-    const match = found.find((entry) => entry.serviceId === serviceId) ?? found[0];
+    // A service id given keeps the device: never another city's address.
+    const match = config.serviceId
+      ? found.find((entry) => entry.serviceId === serviceId)
+      : (found.find((entry) => entry.serviceId === serviceId) ?? found[0]);
     if (!match) {
       throw new Problem('addressNotFound', { address: config.address });
     }

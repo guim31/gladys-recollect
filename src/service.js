@@ -289,11 +289,17 @@ export class WasteCollection {
     const today = this.today();
     try {
       if (!this.place) {
-        this.place = await resolvePlace({
+        const signature = placeSignature(this.config);
+        const place = await resolvePlace({
           fetch: this.fetch,
           config: this.config,
           house: () => this.house(),
         });
+        if (placeSignature(this.config) !== signature) {
+          // The configuration changed meanwhile: a read with it is queued.
+          return;
+        }
+        this.place = place;
         logger.info(`Place found: service ${this.place.serviceId}`);
       }
       this.pickups = await readPickups(this.fetch, this.place, today, this.config.language);
@@ -308,12 +314,14 @@ export class WasteCollection {
       const problem =
         err instanceof Problem ? err : new Problem('unavailable', { error: err.message });
       if (problem.message !== this.problem?.message) {
-        logger.warn(problem.message);
+        logger.warn(problem.logText);
       }
       this.problem = problem;
       if (problem.code === 'notServed') {
-        // The house may have moved, the area been renamed: resolve again next time.
+        // The house may have moved, the area been renamed: resolve again next
+        // time, and show the problem rather than collections of another place.
         this.place = null;
+        this.pickups = null;
       }
       await this.setConnected(false);
     }
@@ -414,8 +422,8 @@ export class WasteCollection {
     }
     const rows = this.upcoming().slice(0, REPORT_ROWS);
     return lines(
-      render(REPORTS, 'place', { name: this.place.name }),
-      render(REPORTS, 'ids', this.place),
+      render(REPORTS, 'place', { name: this.place?.name ?? 'ReCollect' }),
+      ...(this.place ? [render(REPORTS, 'ids', this.place)] : []),
       rows.length > 0
         ? render(REPORTS, 'next', { count: rows.length })
         : render(REPORTS, 'none', { days: READ_DAYS }),

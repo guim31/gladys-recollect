@@ -318,3 +318,40 @@ test('ReCollect is read again after the refresh interval only', async (t) => {
   await minutes(world, 60);
   assert.equal(world.network.calls.length, before);
 });
+
+test('a configuration saved while the place is being found: the new place wins', async (t) => {
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  const network = createFetch();
+  const service = network.routes['/api/areas/Vancouver/services/waste'];
+  network.routes['/api/areas/Vancouver/services/waste'] = async () => {
+    await gate;
+    return service;
+  };
+  const world = await createWorld({ network, connect: false });
+  t.after(() => world.app.stop());
+  await world.gladys.connect();
+  await world.app.ready;
+  const saving = world.fake.configUpdated({
+    place_id: OTTAWA.placeId,
+    service_id: OTTAWA.serviceId,
+  });
+  release();
+  await saving;
+  await world.service.loading;
+  assert.equal(world.service.place.serviceId, OTTAWA.serviceId);
+  assert.equal(world.fake.discoveredDevices[0].params[1].value, OTTAWA.serviceId);
+});
+
+test('a place no longer served: the widget says so instead of failing', async (t) => {
+  const world = await createWorld();
+  t.after(() => world.app.stop());
+  world.network.routes[vancouverEvents] = 404;
+  await world.service.refresh();
+  const ack = await world.fake.widgetGet('collections', { settings: {}, language: 'en' });
+  assert.equal(ack.success, true);
+  validateWidgetContent(ack.data.content);
+  assert.match(ack.data.content.components[0].text, /no collection calendar for this place/);
+});
