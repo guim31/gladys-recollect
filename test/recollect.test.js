@@ -50,6 +50,23 @@ test('Ottawa in French: the names the city gives, today included', () => {
   assert.ok(!pickups.some((pickup) => pickup.date === '2026-12-25'));
 });
 
+test('a type the city left untranslated: its code made readable', () => {
+  const answer = fixtureJson('vancouver-events.json');
+  for (const event of answer.events) {
+    for (const flag of event.flags ?? []) {
+      if (flag.name === 'Christmas_tree_and_leaf_collection') {
+        flag.subject = null;
+      }
+    }
+  }
+  const pickups = parsePickups(answer, '2027-01-01');
+  assert.deepEqual(pickups[0].types, [
+    'Christmas tree and leaf collection',
+    'Garbage',
+    'Green Bin',
+  ]);
+});
+
 test('a malformed answer keeps nothing, never throws', () => {
   assert.deepEqual(parsePickups(null, '2026-12-14'), []);
   assert.deepEqual(parsePickups({ events: [{ day: 'x', flags: [] }, {}] }, '2026-12-14'), []);

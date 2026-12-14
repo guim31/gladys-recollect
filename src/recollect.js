@@ -96,8 +96,21 @@ export async function lookupPlace(fetchImpl, latitude, longitude) {
   }
 }
 
-/** The name of a pickup flag: its subject, else its code. */
-const typeName = (flag) => String(flag.subject || flag.name || '').trim();
+/**
+ * The name of a pickup flag: its subject, else its code made readable (a
+ * city may leave a type untranslated: "Christmas_tree_and_leaf_collection").
+ */
+function typeName(flag) {
+  const subject = String(flag.subject ?? '').trim();
+  if (subject) {
+    return subject;
+  }
+  const code = String(flag.name ?? '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return code ? code.charAt(0).toUpperCase() + code.slice(1) : '';
+}
 
 const isPickup = (flag) => (flag?.event_type ?? flag?.opts?.event_type) === 'pickup';
 
