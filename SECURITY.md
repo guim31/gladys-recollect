@@ -30,6 +30,16 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+What the integration handles:
+
+- `/data` holds one small file, `state.json`: the date of the last "collection
+  tomorrow" reminder fired. No address, no secret.
+- The configuration holds the ReCollect area, your address and the place and
+  service IDs: no password, no API key (the ReCollect API is public).
+- Network: HTTPS requests to `api.recollect.net` only. Your address (or the
+  coordinates of your house, rounded to about 10 m) is sent to ReCollect to
+  find your place. Nothing listens on a port.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+and the ReCollect service the integration talks to.

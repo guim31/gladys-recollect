@@ -1,0 +1,8 @@
+{
+  "id": 193,
+  "name": "waste",
+  "title": "Solid Waste and Recycling",
+  "full_name": "Vancouver/waste",
+  "default_locale": "en",
+  "app_service_info": { "area_name": "Vancouver", "service_name": "waste" }
+}

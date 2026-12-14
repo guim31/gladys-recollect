@@ -1,177 +1,528 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "ReCollect Waste",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Next waste collection days of the cities served by ReCollect: date, days left, waste collected.",
+    "fr": "Prochaines collectes des déchets des villes servies par ReCollect : date, jours restants, déchets.",
+    "de": "Nächste Müllabfuhr der von ReCollect bedienten Städte: Datum, verbleibende Tage, Abfallarten.",
+    "es": "Próximas recogidas de residuos de las ciudades servidas por ReCollect: fecha, días, residuos."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
-  "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "docker_image": "ghcr.io/guim31/gladys-recollect:1.0.0",
+  "gladys_version": ">=5.3.0",
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-recollect/main/cover.png",
+  "categories": ["services", "environment"],
+  "transports": ["cloud"],
+  "countries": ["CA", "US"],
+  "keywords": [
+    "recollect",
+    "waste",
+    "garbage",
+    "recycling",
+    "green bin",
+    "trash",
+    "collection",
+    "poubelle",
+    "déchets",
+    "bin day"
+  ],
+  "location": true,
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "How it works",
+        "fr": "Fonctionnement",
+        "de": "So funktioniert es",
+        "es": "Funcionamiento"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Many cities of Canada and the United States publish their collection calendar through ReCollect. Enter the ReCollect area of your city, then your address, or leave the address empty to use the location of your house in Gladys. After saving, add the collection device in the Discover tab.",
+        "fr": "Beaucoup de villes du Canada et des États-Unis publient leurs collectes via ReCollect. Indiquez la zone ReCollect de votre ville et votre adresse, ou laissez l'adresse vide pour utiliser la position de votre maison dans Gladys. Puis ajoutez l'appareil de collecte dans l'onglet Découverte.",
+        "de": "Viele Städte in Kanada und den USA veröffentlichen ihren Abfuhrkalender über ReCollect. Gib das ReCollect-Gebiet deiner Stadt und deine Adresse an, oder lass die Adresse leer, um den Standort deines Hauses in Gladys zu nutzen. Füge nach dem Speichern das Abholgerät im Tab „Entdecken“ hinzu.",
+        "es": "Muchas ciudades de Canadá y Estados Unidos publican sus recogidas a través de ReCollect. Indique el área ReCollect de su ciudad y su dirección, o deje la dirección vacía para usar la ubicación de su casa en Gladys. Luego añada el dispositivo de recogida en la pestaña Descubrir."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-recollect#readme",
+          "label": {
+            "en": "Documentation",
+            "fr": "Documentation",
+            "de": "Dokumentation",
+            "es": "Documentación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "area",
+      "type": "string",
       "required": false,
-      "default": "celsius",
+      "label": {
+        "en": "ReCollect area",
+        "fr": "Zone ReCollect",
+        "de": "ReCollect-Gebiet",
+        "es": "Área ReCollect"
+      },
+      "description": {
+        "en": "Usually the name of the city, as in the address of its ReCollect calendar.",
+        "fr": "En général le nom de la ville, comme dans l'adresse de son calendrier ReCollect.",
+        "de": "Meist der Name der Stadt, wie in der Adresse ihres ReCollect-Kalenders.",
+        "es": "Normalmente el nombre de la ciudad, como en la dirección de su calendario ReCollect."
+      },
+      "placeholder": {
+        "en": "e.g. Vancouver",
+        "fr": "ex. Ottawa",
+        "de": "z. B. Vancouver",
+        "es": "p. ej. Vancouver"
+      }
+    },
+    {
+      "key": "address",
+      "type": "string",
+      "required": false,
+      "label": {
+        "en": "Address",
+        "fr": "Adresse",
+        "de": "Adresse",
+        "es": "Dirección"
+      },
+      "description": {
+        "en": "Street number and name. Empty: the location of your house in Gladys.",
+        "fr": "Numéro et nom de la rue. Vide : la position de votre maison dans Gladys.",
+        "de": "Hausnummer und Straße. Leer: der Standort deines Hauses in Gladys.",
+        "es": "Número y nombre de la calle. Vacío: la ubicación de su casa en Gladys."
+      },
+      "placeholder": {
+        "en": "e.g. 453 W 12th Ave",
+        "fr": "ex. 110 Laurier Ave W",
+        "de": "z. B. 453 W 12th Ave",
+        "es": "p. ej. 453 W 12th Ave"
+      }
+    },
+    {
+      "key": "advanced",
+      "type": "section",
+      "label": {
+        "en": "Place and service IDs (optional)",
+        "fr": "Identifiants de lieu et de service (facultatif)",
+        "de": "Orts- und Service-ID (optional)",
+        "es": "ID de lugar y de servicio (opcional)"
+      },
+      "description": {
+        "en": "Only when the area or the address is not found: both IDs appear in the address of the calendar of your city (…/places/<place>/services/<service>/…), and the Find my place action gives them too. They take precedence over the area and the address.",
+        "fr": "Seulement si la zone ou l'adresse n'est pas trouvée : les deux identifiants figurent dans l'adresse du calendrier de votre ville (…/places/<lieu>/services/<service>/…), et l'action Trouver mon lieu les donne aussi. Ils priment sur la zone et l'adresse.",
+        "de": "Nur wenn das Gebiet oder die Adresse nicht gefunden wird: Beide IDs stehen in der Adresse des Kalenders deiner Stadt (…/places/<Ort>/services/<Service>/…), und die Aktion „Meinen Ort finden“ nennt sie auch. Beide haben Vorrang vor Gebiet und Adresse.",
+        "es": "Solo si no se encuentra el área o la dirección: ambos ID aparecen en la dirección del calendario de su ciudad (…/places/<lugar>/services/<servicio>/…), y la acción Encontrar mi lugar también los da. Tienen prioridad sobre el área y la dirección."
+      }
+    },
+    {
+      "key": "place_id",
+      "type": "string",
+      "required": false,
+      "label": {
+        "en": "Place ID",
+        "fr": "Identifiant de lieu",
+        "de": "Orts-ID",
+        "es": "ID de lugar"
+      },
+      "placeholder": {
+        "en": "e.g. 891B8BEC-FDF2-11E1-AEB4-C8F8C365FF45",
+        "fr": "ex. 891B8BEC-FDF2-11E1-AEB4-C8F8C365FF45",
+        "de": "z. B. 891B8BEC-FDF2-11E1-AEB4-C8F8C365FF45",
+        "es": "p. ej. 891B8BEC-FDF2-11E1-AEB4-C8F8C365FF45"
+      }
+    },
+    {
+      "key": "service_id",
+      "type": "string",
+      "required": false,
+      "label": {
+        "en": "Service ID",
+        "fr": "Identifiant de service",
+        "de": "Service-ID",
+        "es": "ID de servicio"
+      },
+      "placeholder": {
+        "en": "e.g. 193",
+        "fr": "ex. 208",
+        "de": "z. B. 193",
+        "es": "p. ej. 193"
+      }
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "required": true,
+      "default": "fr",
+      "label": {
+        "en": "Language of the texts",
+        "fr": "Langue des textes",
+        "de": "Sprache der Texte",
+        "es": "Idioma de los textos"
+      },
+      "description": {
+        "en": "Names of the features, dates, sentences of the scenes and waste names when your city translates them.",
+        "fr": "Noms des fonctionnalités, dates, phrases des scènes et noms des déchets quand votre ville les traduit.",
+        "de": "Namen der Funktionen, Daten, Sätze der Szenen und Abfallnamen, wenn deine Stadt sie übersetzt.",
+        "es": "Nombres de las funciones, fechas, frases de las escenas y nombres de residuos si su ciudad los traduce."
+      },
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
+      "key": "refresh_hours",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
-      },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 6,
+      "min": 1,
+      "max": 24,
+      "label": {
+        "en": "Refresh interval (hours)",
+        "fr": "Intervalle de rafraîchissement (heures)",
+        "de": "Aktualisierungsintervall (Stunden)",
+        "es": "Intervalo de actualización (horas)"
+      },
+      "description": {
+        "en": "How often the calendar is read from ReCollect: one request each time.",
+        "fr": "Fréquence de lecture du calendrier chez ReCollect : une requête à chaque fois.",
+        "de": "Wie oft der Kalender bei ReCollect gelesen wird: jedes Mal eine Anfrage.",
+        "es": "Frecuencia de lectura del calendario en ReCollect: una solicitud cada vez."
+      }
+    },
+    {
+      "key": "reminder_hour",
+      "type": "number",
+      "required": false,
+      "default": 19,
+      "min": 0,
+      "max": 23,
+      "label": {
+        "en": "Reminder hour (day before)",
+        "fr": "Heure du rappel (la veille)",
+        "de": "Uhrzeit der Erinnerung (Vortag)",
+        "es": "Hora del recordatorio (día anterior)"
+      },
+      "description": {
+        "en": "Hour of the day before a collection when the Collection tomorrow scene trigger fires.",
+        "fr": "Heure de la veille d'une collecte à laquelle se déclenche le déclencheur de scène Collecte demain.",
+        "de": "Stunde am Vortag einer Abholung, zu der der Szenen-Auslöser „Abholung morgen“ auslöst.",
+        "es": "Hora del día anterior a una recogida en la que se activa el disparador de escena Recogida mañana."
+      }
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
+      "key": "status",
+      "timeout_seconds": 75,
+      "label": {
+        "en": "Test the configuration",
+        "fr": "Tester la configuration",
+        "de": "Konfiguration testen",
+        "es": "Probar la configuración"
+      },
+      "description": {
+        "en": "Reads the calendar now: the place found and the next collections.",
+        "fr": "Lit le calendrier maintenant : le lieu trouvé et les prochaines collectes.",
+        "de": "Liest den Kalender jetzt: der gefundene Ort und die nächsten Abholungen.",
+        "es": "Lee el calendario ahora: el lugar encontrado y las próximas recogidas."
+      }
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "find_place",
+      "timeout_seconds": 30,
+      "label": {
+        "en": "Find my place",
+        "fr": "Trouver mon lieu",
+        "de": "Meinen Ort finden",
+        "es": "Encontrar mi lugar"
+      },
+      "description": {
+        "en": "Lists the addresses of an area that match, with their place and service IDs.",
+        "fr": "Liste les adresses d'une zone qui correspondent, avec leurs identifiants de lieu et de service.",
+        "de": "Listet die passenden Adressen eines Gebiets mit ihrer Orts- und Service-ID auf.",
+        "es": "Enumera las direcciones de un área que coinciden, con sus ID de lugar y de servicio."
+      },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "area",
+          "type": "string",
+          "required": false,
+          "label": {
+            "en": "ReCollect area",
+            "fr": "Zone ReCollect",
+            "de": "ReCollect-Gebiet",
+            "es": "Área ReCollect"
+          },
+          "description": {
+            "en": "Empty: the area of the configuration.",
+            "fr": "Vide : la zone de la configuration.",
+            "de": "Leer: das Gebiet der Konfiguration.",
+            "es": "Vacío: el área de la configuración."
+          },
+          "placeholder": {
+            "en": "e.g. Vancouver",
+            "fr": "ex. Ottawa",
+            "de": "z. B. Vancouver",
+            "es": "p. ej. Vancouver"
+          }
+        },
+        {
+          "key": "address",
+          "type": "string",
+          "required": false,
+          "label": {
+            "en": "Address",
+            "fr": "Adresse",
+            "de": "Adresse",
+            "es": "Dirección"
+          },
+          "description": {
+            "en": "Empty: the address of the configuration.",
+            "fr": "Vide : l'adresse de la configuration.",
+            "de": "Leer: die Adresse der Konfiguration.",
+            "es": "Vacío: la dirección de la configuración."
+          },
+          "placeholder": {
+            "en": "e.g. 453 W 12th",
+            "fr": "ex. 110 Laurier",
+            "de": "z. B. 453 W 12th",
+            "es": "p. ej. 453 W 12th"
+          }
         }
       ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
-      "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+      "key": "collection_tomorrow",
+      "label": {
+        "en": "Waste collection tomorrow",
+        "fr": "Collecte des déchets demain",
+        "de": "Müllabfuhr morgen",
+        "es": "Recogida de residuos mañana"
       },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
-        }
-      ],
+      "description": {
+        "en": "The day before a collection, at the reminder hour of the configuration: time to put the bins out.",
+        "fr": "La veille d'une collecte, à l'heure du rappel de la configuration : c'est le moment de sortir les bacs.",
+        "de": "Am Vortag einer Abholung, zur Erinnerungszeit der Konfiguration: Zeit, die Tonnen rauszustellen.",
+        "es": "El día anterior a una recogida, a la hora del recordatorio de la configuración: hora de sacar los contenedores."
+      },
       "variables": [
         {
-          "key": "target",
+          "key": "types",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Waste collected",
+            "fr": "Déchets collectés",
+            "de": "Abfallarten",
+            "es": "Residuos recogidos"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Date (YYYY-MM-DD)",
+            "fr": "Date (AAAA-MM-JJ)",
+            "de": "Datum (JJJJ-MM-TT)",
+            "es": "Fecha (AAAA-MM-DD)"
+          }
+        },
+        {
+          "key": "sentence",
+          "type": "string",
+          "label": {
+            "en": "Reminder sentence",
+            "fr": "Phrase de rappel",
+            "de": "Erinnerungssatz",
+            "es": "Frase de recordatorio"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "next_collection",
+      "timeout_seconds": 20,
+      "label": {
+        "en": "Next waste collection",
+        "fr": "Prochaine collecte des déchets",
+        "de": "Nächste Müllabfuhr",
+        "es": "Próxima recogida de residuos"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "The next collection in a sentence ready to send or say, with its date, waste and days left.",
+        "fr": "La prochaine collecte en une phrase prête à envoyer ou à dire, avec sa date, ses déchets et les jours restants.",
+        "de": "Die nächste Abholung als Satz zum Verschicken oder Vorlesen, mit Datum, Abfallarten und verbleibenden Tagen.",
+        "es": "La próxima recogida en una frase lista para enviar o decir, con su fecha, residuos y días restantes."
+      },
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "sentence",
+          "type": "string",
+          "label": {
+            "en": "Sentence",
+            "fr": "Phrase",
+            "de": "Satz",
+            "es": "Frase"
+          }
+        },
+        {
+          "key": "date",
+          "type": "string",
+          "label": {
+            "en": "Date (YYYY-MM-DD)",
+            "fr": "Date (AAAA-MM-JJ)",
+            "de": "Datum (JJJJ-MM-TT)",
+            "es": "Fecha (AAAA-MM-DD)"
+          }
+        },
+        {
+          "key": "types",
+          "type": "string",
+          "label": {
+            "en": "Waste collected",
+            "fr": "Déchets collectés",
+            "de": "Abfallarten",
+            "es": "Residuos recogidos"
+          }
+        },
+        {
+          "key": "days_left",
+          "type": "number",
+          "label": {
+            "en": "Days left (-1: none)",
+            "fr": "Jours restants (-1 : aucune)",
+            "de": "Verbleibende Tage (-1: keine)",
+            "es": "Días restantes (-1: ninguna)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "collections",
+      "icon": "trash-2",
+      "label": {
+        "en": "Waste collections",
+        "fr": "Collectes des déchets",
+        "de": "Müllabfuhr",
+        "es": "Recogidas de residuos"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "The next collection days and the waste collected, today and tomorrow highlighted.",
+        "fr": "Les prochains jours de collecte et les déchets collectés, aujourd'hui et demain en évidence.",
+        "de": "Die nächsten Abholtage und Abfallarten, heute und morgen hervorgehoben.",
+        "es": "Los próximos días de recogida y los residuos, hoy y mañana resaltados."
+      },
+      "settings": [
+        {
+          "key": "rows",
+          "type": "select",
+          "required": false,
+          "default": "5",
+          "label": {
+            "en": "Collections shown",
+            "fr": "Collectes affichées",
+            "de": "Angezeigte Abholungen",
+            "es": "Recogidas mostradas"
+          },
+          "options": [
+            {
+              "value": "3",
+              "label": {
+                "en": "3",
+                "fr": "3",
+                "de": "3",
+                "es": "3"
+              }
+            },
+            {
+              "value": "5",
+              "label": {
+                "en": "5",
+                "fr": "5",
+                "de": "5",
+                "es": "5"
+              }
+            },
+            {
+              "value": "10",
+              "label": {
+                "en": "10",
+                "fr": "10",
+                "de": "10",
+                "es": "10"
+              }
+            }
+          ]
+        },
+        {
+          "key": "show_title",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "label": {
+            "en": "Show the name",
+            "fr": "Afficher le nom",
+            "de": "Namen anzeigen",
+            "es": "Mostrar el nombre"
+          }
+        },
+        {
+          "key": "show_countdown",
+          "type": "boolean",
+          "required": false,
+          "default": true,
+          "label": {
+            "en": "Show today, tomorrow, in N days",
+            "fr": "Afficher aujourd'hui, demain, dans N jours",
+            "de": "Heute, morgen, in N Tagen anzeigen",
+            "es": "Mostrar hoy, mañana, dentro de N días"
+          }
+        }
+      ]
     }
   ]
 }
