@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
 ### Added
 
 - The next waste collection days of a city served by ReCollect (Canada, United
@@ -23,3 +25,6 @@ the notes of the version's GitHub Release.
 - A "Waste collections" dashboard widget with the next collection days.
 - "Test the configuration" and "Find my place" actions.
 - Texts in English, French, German and Spanish.
+
+[Unreleased]: https://github.com/guim31/gladys-recollect/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-recollect/releases/tag/v1.0.0
